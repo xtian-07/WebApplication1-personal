@@ -1,0 +1,53 @@
+﻿@model WebApplication1.Dto.LeaveRequestDto
+
+@{
+    ViewData["Title"] = "New Leave Request";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Submit Leave Request</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="TypeofLeave" class="form-label">Type of Leave</label>
+                        <select asp-for="TypeofLeave" class="form-select">
+                            <option value="">-- Select Leave Type --</option>
+                            <option value="Sick Leave">Sick Leave</option>
+                            <option value="Vacation Leave">Vacation Leave</option>
+                            <option value="Emergency Leave">Emergency Leave</option>
+                            <option value="Personal Leave">Personal Leave</option>
+                        </select>
+                        <span asp-validation-for="TypeofLeave" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DateofStart" class="form-label">Date of Start of Leave</label>
+                        <input asp-for="DateofStart" type="date" class="form-control"/>
+                        <span asp-validation-for="DateofStart" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DateofEnd" class="form-label">Date of End of Leave</label>
+                        <input asp-for="DateofEnd" type="date" class="form-control" />
+                        <span asp-validation-for="DateofEnd" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

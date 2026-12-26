@@ -1,0 +1,99 @@
+﻿@model IEnumerable<WebApplication1.Models.LeaveRequestModel>
+
+@{
+    ViewData["Title"] = "All Leave Requests";
+}
+
+<style>
+    .leave-table {
+        --bs-table-bg: var(--foam, #fffaf3);
+        --bs-table-color: var(--espresso, #3e2a1f);
+        --bs-table-border-color: var(--latte, #ead7bf);
+        --bs-table-striped-bg: var(--oat, #f4ece1);
+        --bs-table-striped-color: var(--espresso, #3e2a1f);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .leave-table thead th {
+        background: var(--latte, #ead7bf);
+        font-family: 'Bricolage Grotesque', sans-serif;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2 class="mb-0">All Leave Requests</h2>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-warning">@TempData["ErrorMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No leave requests have been submitted yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle leave-table">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Leave Request Id</th>
+                <th>Type of Leave</th>
+                <th>Date of Start of Leave</th>
+                <th>Date of End of Leave</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var isLocked = item.Status == "Accepted" || item.Status == "Rejected";
+                var badgeClass = item.Status switch
+                {
+                    "Accepted" => "bg-success",
+                    "Rejected" => "bg-danger",
+                    _ => "bg-warning text-dark"
+                };
+
+                <tr>
+                    <td>@item.EmployeeId</td>
+                    <td>@(item.Employee?.Name ?? "Unassigned")</td>
+                    <td>@item.LeaveRequestId</td>
+                    <td>@item.TypeofLeave</td>
+                    <td>@(item.DateofStartLeave?.ToString("MMM dd, yyyy") ?? "Not set")</td>
+                    <td>@(item.DateofEndLeave?.ToString("MMM dd, yyyy") ?? "Not set")</td>
+                    <td><span class="badge @badgeClass">@item.Status</span></td>
+                    <td>
+                        @if (!isLocked)
+                        {
+                            <form asp-action="SetStatus" asp-route-id="@item.LeaveRequestId" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="status" value="Accepted" />
+                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                            </form>
+                            <form asp-action="SetStatus" asp-route-id="@item.LeaveRequestId" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="status" value="Rejected" />
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Locked</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}

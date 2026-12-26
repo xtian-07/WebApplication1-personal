@@ -1,0 +1,195 @@
+﻿@model List<WebApplication1.Models.PerformanceReviewModel>
+@{
+    ViewData["Title"] = "My performance reviews";
+    var reviews = Model.Where(r => !r.Acknowledged).ToList();
+    var acknowledgedReviews = Model.Where(r => r.Acknowledged).ToList();
+}
+
+<style>
+    .pr-page {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+    }
+
+    .pr-head h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .pr-sub {
+        margin: .25rem 0 1.5rem;
+        color: #6b5546;
+    }
+
+    .pr-muted {
+        color: #6b5546;
+    }
+
+    .pr-empty {
+        padding: 2rem 0;
+        color: #6b5546;
+    }
+
+    .pr-card {
+        margin: 0 0 1rem;
+        padding: 1.1rem 1.25rem 1.2rem;
+        background: var(--foam, #fffaf3);
+        border: 1px solid var(--latte, #ead7bf);
+        border-left: 6px solid var(--caramel-dark, #b9772f);
+        border-radius: .6rem;
+    }
+
+    .pr-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1rem;
+        margin-bottom: .9rem;
+    }
+
+    .pr-rating {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+    }
+
+    .pr-card-label {
+        margin: 0 0 .25rem;
+        font-size: .8rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #6b5546;
+    }
+
+    .pr-card-body {
+        margin: 0;
+        max-width: 65ch;
+        white-space: pre-line;
+    }
+
+    .pr-score {
+        display: inline-flex;
+        gap: .25rem;
+    }
+
+    .pr-dot {
+        display: inline-block;
+        width: .8rem;
+        height: .8rem;
+        border-radius: 50%;
+        background: var(--latte, #ead7bf);
+    }
+
+        .pr-dot.is-on {
+            background: var(--caramel-dark, #b9772f);
+        }
+
+    .pr-tabs {
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="pr-page">
+    <div class="pr-head">
+        <h1>My performance reviews</h1>
+        <p class="pr-sub">Feedback from your manager.</p>
+    </div>
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="pr-card" role="status">@message</p>
+    }
+    <ul class="nav nav-tabs pr-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="reviews-tab" data-bs-toggle="tab"
+                    data-bs-target="#reviews" type="button" role="tab"
+                    aria-controls="reviews" aria-selected="true">Reviews (@reviews.Count)</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="acknowledged-tab" data-bs-toggle="tab"
+                    data-bs-target="#acknowledged" type="button" role="tab"
+                    aria-controls="acknowledged" aria-selected="false">Acknowledged (@acknowledgedReviews.Count)</button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="reviews" role="tabpanel" aria-labelledby="reviews-tab">
+            @if (!reviews.Any())
+            {
+                <p class="pr-empty">No unacknowledged reviews.</p>
+            }
+            @foreach (var r in reviews)
+            {
+                <article class="pr-card">
+                    <div class="pr-card-head">
+                        <div class="pr-rating">
+                            <span class="pr-score" role="img" aria-label="Rating @r.Rating out of 5">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <i class="pr-dot @(i <= r.Rating ? "is-on" : "")"></i>
+                                }
+                            </span>
+                            <span class="pr-muted">@r.Rating / 5</span>
+                        </div>
+                        @if (r.CreatedAt.HasValue)
+                        {
+                            <span class="pr-muted">@r.CreatedAt.Value.ToString("MMM d, yyyy")</span>
+                        }
+                    </div>
+
+                    <p class="pr-card-label">Manager’s feedback</p>
+                    @if (string.IsNullOrWhiteSpace(r.Review))
+                    {
+                        <p class="pr-card-body pr-muted">No comment was left with this rating.</p>
+                    }
+                    else
+                    {
+                        <p class="pr-card-body">@r.Review</p>
+                    }
+                    <form asp-action="Acknowledge" asp-route-id="@r.ReviewId" method="post" class="mt-3">
+                        <button type="submit" class="btn btn-brew">Acknowledge</button>
+                    </form>
+                </article>
+            }
+        </div>
+        <div class="tab-pane fade" id="acknowledged" role="tabpanel" aria-labelledby="acknowledged-tab">
+            @if (!acknowledgedReviews.Any())
+            {
+                <p class="pr-empty">You have not acknowledged any reviews yet.</p>
+            }
+            @foreach (var r in acknowledgedReviews)
+            {
+                <article class="pr-card">
+                    <div class="pr-card-head">
+                        <div class="pr-rating">
+                            <span class="pr-score" role="img" aria-label="Rating @r.Rating out of 5">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <i class="pr-dot @(i <= r.Rating ? "is-on" : "")"></i>
+                                }
+                            </span>
+                            <span class="pr-muted">@r.Rating / 5</span>
+                        </div>
+                        @if (r.CreatedAt.HasValue)
+                        {
+                            <span class="pr-muted">@r.CreatedAt.Value.ToString("MMM d, yyyy")</span>
+                        }
+                    </div>
+                    <p class="pr-card-label">Manager’s feedback</p>
+                    @if (string.IsNullOrWhiteSpace(r.Review))
+                    {
+                        <p class="pr-card-body pr-muted">No comment was left with this rating.</p>
+                    }
+                    else
+                    {
+                        <p class="pr-card-body">@r.Review</p>
+                    }
+                    <span class="badge bg-success mt-3">Acknowledged</span>
+                </article>
+            }
+        </div>
+    </div>
+</div>

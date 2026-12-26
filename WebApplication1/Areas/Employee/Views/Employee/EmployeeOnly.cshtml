@@ -1,0 +1,26 @@
+﻿@model WebApplication1.Models.EmployeeModel?
+
+
+@if (Model == null)
+{
+    <div class="alert alert-warning mt-4">
+        No employee profile is linked to your account yet.
+    </div>
+    <a asp-controller="Employee" asp-action="Create" class="btn btn-primary">New Employee</a>
+}
+else
+{
+    <div class="card mt-4">
+    <div class="card-header text-start">
+        <h4 class="mb-2">My Employee Information</h4>
+        <a class="btn btn-primary btn-sm" asp-controller="Employee" asp-action="Edit" asp-route-id="@Model.EmployeeId">Edit</a>
+    </div>
+        <div class="card-body">
+            <p><strong>Employee ID:</strong> @Model.EmployeeId</p>
+            <p><strong>Name:</strong> @Model.Name</p>
+            <p><strong>Position:</strong> @(string.IsNullOrWhiteSpace(Model.Position) ? "Not set" : Model.Position)</p>
+            <p><strong>Contact Number:</strong> @(string.IsNullOrWhiteSpace(Model.ContactNumber) ? "Not set" : Model.ContactNumber)</p>
+            <p class="mb-0"><strong>Email:</strong> @(Model.Email ?? Model.User?.Email ?? "Not set")</p>
+        </div>
+    </div>
+}

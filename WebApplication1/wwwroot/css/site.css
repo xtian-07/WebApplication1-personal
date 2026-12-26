@@ -1,0 +1,205 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+body {
+    background-color: #f5f5f5;
+    font-family: 'Poppins', sans-serif;
+}
+
+.custom-navbar{
+    background-color : aqua;
+}
+
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+body {
+    background-color: #f5f5f5;
+    font-family: 'Poppins', sans-serif;
+}
+
+.custom-navbar {
+    background-color: #f3e3cf;
+}
+/* ===== Crew Brew theme ===== */
+:root {
+    --espresso: #3e2a1f;
+    --caramel: #e3a869;
+    --caramel-dark: #b9772f;
+    --oat: #f4ece1;
+    --foam: #fffaf3;
+    --latte: #ead7bf;
+    --brick: #a8432f;
+    --bs-border-radius: .6rem;
+    --bs-border-radius-sm: .4rem;
+    --bs-border-radius-lg: .9rem;
+}
+
+body {
+    background-color: var(--oat);
+    color: var(--espresso);
+    font-family: 'DM Sans', sans-serif;
+    cursor: default;
+}
+
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: var(--espresso);
+}
+
+/* Navbar */
+.custom-navbar {
+    background-color: var(--espresso);
+    --bs-navbar-color: var(--oat);
+    --bs-navbar-hover-color: var(--caramel);
+    --bs-navbar-active-color: var(--caramel);
+}
+
+header nav.custom-navbar a.navbar-brand {
+    color: var(--caramel);
+    font-size: 1.4rem;
+}
+
+/* Keyboard focus */
+.btn:focus-visible, .form-control:focus, .form-check-input:focus {
+    outline: 3px solid var(--caramel-dark);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Existing blue buttons (Login, Register, forms) become espresso */
+.btn-primary {
+    --bs-btn-color: var(--foam);
+    --bs-btn-bg: var(--espresso);
+    --bs-btn-border-color: var(--espresso);
+    --bs-btn-hover-color: var(--foam);
+    --bs-btn-hover-bg: #2c1d15;
+    --bs-btn-hover-border-color: #2c1d15;
+    --bs-btn-active-color: var(--foam);
+    --bs-btn-active-bg: #2c1d15;
+    --bs-btn-active-border-color: #2c1d15;
+}
+
+/* Main button: soft caramel */
+.btn-brew {
+    --bs-btn-color: var(--espresso);
+    --bs-btn-bg: var(--caramel);
+    --bs-btn-border-color: var(--caramel);
+    --bs-btn-hover-color: var(--espresso);
+    --bs-btn-hover-bg: #d99a55;
+    --bs-btn-hover-border-color: #d99a55;
+    --bs-btn-active-color: var(--espresso);
+    --bs-btn-active-bg: #d99a55;
+    --bs-btn-active-border-color: #d99a55;
+    --bs-btn-border-radius: .75rem;
+    --bs-btn-padding-x: 1.4rem;
+    --bs-btn-padding-y: .55rem;
+    font-weight: 700;
+}
+
+.btn-brew-sm {
+    --bs-btn-padding-x: .9rem;
+    --bs-btn-padding-y: .3rem;
+    font-size: .9rem;
+}
+
+/* Welcome page */
+.hero-title {
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    line-height: 1;
+    margin: 3rem auto .75rem;
+    text-align: center;
+}
+
+.hero-sub {
+    max-width: 34rem;
+    margin: 0 auto;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+    .hero-sub + .d-flex {
+        justify-content: center;
+    }
+
+/* Three arch-top panels */
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    height: 100%;
+    padding: 5rem 1.5rem 2rem;
+    background: var(--foam);
+    border: 1px solid var(--latte);
+    border-radius: 999px 999px 24px 24px;
+}
+
+    .panel h2 {
+        font-size: 1.6rem;
+        margin-bottom: .75rem;
+    }
+

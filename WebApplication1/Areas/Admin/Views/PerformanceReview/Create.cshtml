@@ -1,0 +1,144 @@
+﻿@model WebApplication1.Models.PerformanceReviewModel
+@{
+    ViewData["Title"] = "Write a review";
+}
+
+<style>
+    .pr-page {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+    }
+
+        .pr-page h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+    .pr-sub {
+        margin: .25rem 0 1.5rem;
+        color: #6b5546;
+    }
+
+    .pr-form {
+        max-width: 36rem;
+    }
+
+    .pr-field {
+        margin: 0 0 1.4rem;
+        padding: 0;
+        border: 0;
+    }
+
+        .pr-field label, .pr-field legend {
+            display: block;
+            float: none;
+            width: auto;
+            margin: 0 0 .4rem;
+            padding: 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+    .pr-hint {
+        margin: .4rem 0 0;
+        color: #6b5546;
+        font-size: .9rem;
+    }
+
+    .pr-error {
+        color: var(--brick, #a8432f);
+        font-size: .9rem;
+    }
+
+    .pr-actions {
+        display: flex;
+        gap: .75rem;
+    }
+
+    /* Rating: the radios are hidden, the labels act as buttons */
+    .pr-choice {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+        .pr-choice input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+    .pr-field .pr-choice label {
+        min-width: 2.9rem;
+        margin: 0;
+        padding: .55rem 0;
+        font-weight: 600;
+        text-align: center;
+        background: var(--foam, #fffaf3);
+        border: 1px solid var(--latte, #ead7bf);
+        border-radius: .6rem;
+        cursor: pointer;
+    }
+
+        .pr-field .pr-choice label:hover {
+            background: var(--latte, #ead7bf);
+        }
+
+    .pr-field .pr-choice input:checked + label {
+        background: var(--caramel, #e3a869);
+        border-color: var(--caramel-dark, #b9772f);
+        color: var(--espresso, #3e2a1f);
+    }
+
+    .pr-field .pr-choice input:focus-visible + label {
+        outline: 3px solid var(--caramel-dark, #b9772f);
+        outline-offset: 2px;
+    }
+</style>
+
+<div class="pr-page">
+    <h1>Write a review</h1>
+    <p class="pr-sub">The employee will see this on their own Performance reviews page.</p>
+
+    <form asp-action="Create" method="post" class="pr-form">
+        <div asp-validation-summary="ModelOnly" class="pr-error"></div>
+
+        <div class="pr-field">
+            <label asp-for="EmployeeId">Employee</label>
+            <select asp-for="EmployeeId" class="form-select" asp-items="(SelectList)ViewBag.Employees">
+                <option value="0">Choose an employee</option>
+            </select>
+            <span asp-validation-for="EmployeeId" class="pr-error"></span>
+        </div>
+
+        <fieldset class="pr-field">
+            <legend>Rating</legend>
+            <div class="pr-choice">
+                @for (var i = 1; i <= 5; i++)
+                {
+                    <input type="radio" asp-for="Rating" value="@i" id="rating-@i" />
+                    <label for="rating-@i">@i</label>
+                }
+            </div>
+            <p class="pr-hint">1 means needs improvement, 5 means excellent.</p>
+            <span asp-validation-for="Rating" class="pr-error"></span>
+        </fieldset>
+
+        <div class="pr-field">
+            <label asp-for="Review">Comments (optional)</label>
+            <textarea asp-for="Review" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Review" class="pr-error"></span>
+        </div>
+
+        <div class="pr-actions">
+            <button type="submit" class="btn btn-brew">Save review</button>
+            <a class="btn btn-outline-dark" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

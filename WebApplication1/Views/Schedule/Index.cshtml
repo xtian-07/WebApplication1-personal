@@ -1,0 +1,487 @@
+﻿@using WebApplication1.Models
+@using WebApplication1.ViewsModel
+@model ScheduleWeekViewModel
+@{
+    ViewData["Title"] = "Schedule";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var weekEnd = Model.WeekStart.AddDays(6);
+    var weekKey = Model.WeekStart.ToString("yyyy-MM-dd");
+    var prevWeek = Model.WeekStart.AddDays(-7).ToString("yyyy-MM-dd");
+    var nextWeek = Model.WeekStart.AddDays(7).ToString("yyyy-MM-dd");
+    var weekLabel = $"{Model.WeekStart:MMM d} – {weekEnd:MMM d, yyyy}";
+}
+
+@functions {
+    static string Hours(ShiftModel s) => $"{s.StartTime:h:mm tt} – {s.EndTime:h:mm tt}";
+}
+
+<style>
+    .sc-page {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+    }
+
+    .sc-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+        .sc-head h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+    .sc-sub {
+        margin: .25rem 0 0;
+        color: #6b5546;
+    }
+
+    .sc-muted {
+        color: #6b5546;
+    }
+
+    .sc-notice {
+        margin: 1.25rem 0 0;
+        padding: .75rem 1rem;
+        background: var(--foam, #fffaf3);
+        border-left: 4px solid var(--caramel-dark, #b9772f);
+        border-radius: .4rem;
+    }
+
+    .sc-notice-error {
+        border-left-color: var(--brick, #a8432f);
+    }
+
+    .sc-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .sc-week {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .sc-week-label {
+        min-width: 12rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .sc-filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .sc-filter label {
+            font-weight: 600;
+        }
+
+    .sc-wrap {
+        overflow-x: auto;
+    }
+
+    .sc-table {
+        width: 100%;
+        min-width: 62rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--foam, #fffaf3);
+        border: 1px solid var(--latte, #ead7bf);
+        border-radius: .6rem;
+    }
+
+        .sc-table th, .sc-table td {
+            padding: .6rem .5rem;
+            border-bottom: 1px solid var(--latte, #ead7bf);
+            border-right: 1px solid var(--latte, #ead7bf);
+            vertical-align: top;
+        }
+
+            .sc-table th:last-child, .sc-table td:last-child {
+                border-right: 0;
+            }
+
+        .sc-table tbody tr:last-child th, .sc-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .sc-table thead th {
+            background: var(--latte, #ead7bf);
+            text-align: center;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+            .sc-table thead th:first-child {
+                text-align: left;
+                border-top-left-radius: .55rem;
+            }
+
+            .sc-table thead th:last-child {
+                border-top-right-radius: .55rem;
+            }
+
+            .sc-table thead th.sc-today {
+                box-shadow: inset 0 4px 0 var(--caramel-dark, #b9772f);
+            }
+
+        .sc-table td.sc-today {
+            background: rgba(227, 168, 105, .12);
+        }
+
+        .sc-table tbody th {
+            min-width: 9rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+    .sc-day-date {
+        display: block;
+        font-weight: 500;
+        font-size: .85rem;
+    }
+
+    /* A shift in a cell */
+    .sc-chip {
+        display: block;
+        margin: 0 0 .3rem;
+        padding: .3rem .5rem;
+        border-radius: .4rem;
+        font-size: .85rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-decoration: none;
+    }
+
+        .sc-chip small {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+        }
+
+    .sc-opening {
+        background: var(--caramel, #e3a869);
+        color: var(--espresso, #3e2a1f);
+    }
+
+    .sc-mid {
+        background: var(--latte, #ead7bf);
+        color: var(--espresso, #3e2a1f);
+        border: 1px solid var(--caramel-dark, #b9772f);
+    }
+
+    .sc-closing {
+        background: var(--espresso, #3e2a1f);
+        color: var(--foam, #fffaf3);
+    }
+
+    .sc-assignment {
+        width: 100%;
+        border: 0;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sc-warn {
+        margin: 0 0 .3rem;
+        font-size: .8rem;
+        font-weight: 700;
+        color: var(--brick, #a8432f);
+    }
+
+    button.sc-chip:hover {
+        filter: brightness(.94);
+    }
+
+    button.sc-chip:focus-visible, .sc-add:focus-visible {
+        outline: 3px solid var(--caramel-dark, #b9772f);
+        outline-offset: 2px;
+    }
+
+    .sc-add {
+        display: flex;
+        width: 1.75rem;
+        height: 1.75rem;
+        align-items: center;
+        justify-content: center;
+        margin: .35rem auto 0;
+        padding: 0;
+        background: transparent;
+        border: 1px dashed #b8a58f;
+        border-radius: 50%;
+        color: #6b5546;
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+        .sc-add:hover {
+            background: var(--latte, #ead7bf);
+        }
+
+    .sc-empty {
+        padding: 2rem 0;
+        color: #6b5546;
+    }
+</style>
+
+<div class="sc-page">
+    <div class="sc-head">
+        <div>
+            <h1>Schedule</h1>
+            <p class="sc-sub">
+                @(Model.IsAdmin ? "Assign shifts and see who is available each week." : "Your shifts for the week.")
+            </p>
+        </div>
+    </div>
+
+    <div class="sc-tools">
+        <div class="sc-week">
+            <a class="btn btn-outline-dark btn-sm" asp-action="Index" asp-route-week="@prevWeek" asp-route-position="@Model.Position">← Previous</a>
+            <span class="sc-week-label">@weekLabel</span>
+            <a class="btn btn-outline-dark btn-sm" asp-action="Index" asp-route-week="@nextWeek" asp-route-position="@Model.Position">Next →</a>
+            <a class="btn btn-outline-dark btn-sm" asp-action="Index" asp-route-position="@Model.Position">This week</a>
+        </div>
+
+        @if (Model.IsAdmin && Model.Positions.Any())
+        {
+            <form method="get" asp-action="Index" class="sc-filter">
+                <input type="hidden" name="week" value="@weekKey" />
+                <label for="position">Position</label>
+                <select id="position" name="position" class="form-select w-auto">
+                    <option value="">All positions</option>
+                    @foreach (var p in Model.Positions)
+                    {
+                        <option value="@p" selected="@(p == Model.Position)">@p</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-dark">Filter</button>
+            </form>
+        }
+    </div>
+
+    @if (!Model.IsAdmin && !Model.Rows.Any())
+    {
+        <p class="sc-empty">
+            No employee profile is linked to your account yet, so there is no schedule to show.
+        </p>
+    }
+    else
+    {
+        <div class="sc-wrap">
+            <table class="sc-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Shift</th>
+                        @foreach (var day in Model.Days)
+                        {
+                            <th scope="col" class="@(day == today ? "sc-today" : "")">
+                                @day.ToString("ddd")
+                                <span class="sc-day-date">@day.ToString("MMM d")</span>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var shiftType in new[] { "Opening", "Mid", "Closing" })
+                    {
+                        <tr>
+                            <th scope="row">@shiftType</th>
+                            @foreach (var day in Model.Days)
+                            {
+                                var dayKey = day.ToString("yyyy-MM-dd");
+                                var dayShifts = Model.Shifts
+                                    .Where(s => s.ShiftDate == day && s.ShiftType == shiftType)
+                                    .OrderBy(s => s.StartTime)
+                                    .ToList();
+
+                                <td class="@(day == today ? "sc-today" : "")">
+                                    @foreach (var shift in dayShifts)
+                                    {
+                                        var typeClass = "sc-" + shift.ShiftType.ToLowerInvariant();
+                                        var onLeave = Model.Rows.Any(row =>
+                                            row.Employee.EmployeeId == shift.EmployeeId
+                                            && row.Leaves.Any(leave => leave.DateofStartLeave <= day && leave.DateofEndLeave >= day));
+                                        if (Model.IsAdmin)
+                                        {
+                                            <button type="button" class="sc-chip sc-assignment @typeClass"
+                                                    data-bs-toggle="modal" data-bs-target="#assignEmployeeModal"
+                                                    data-shift-id="@shift.ShiftId" data-employee-id="@shift.EmployeeId"
+                                                    data-date="@dayKey" data-date-label="@day.ToString("MMM d, yyyy")"
+                                                    data-shift-type="@shiftType">
+                                                @(shift.Employee?.Name ?? "Choose employee")
+                                                <small>@shift.ShiftType · @Hours(shift)</small>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <div class="sc-chip @typeClass">
+                                                @shift.ShiftType
+                                                <small>@Hours(shift)</small>
+                                            </div>
+                                        }
+                                        @if (onLeave)
+                                        {
+                                            <div class="sc-warn">Conflicts with approved leave</div>
+                                        }
+                                    }
+
+                                    @if (Model.IsAdmin)
+                                    {
+                                        <button type="button" class="sc-add"
+                                                data-bs-toggle="modal" data-bs-target="#assignEmployeeModal"
+                                                data-date="@dayKey" data-date-label="@day.ToString("MMM d, yyyy")"
+                                                data-shift-type="@shiftType"
+                                                title="Add @shiftType shift"
+                                                aria-label="Add @shiftType shift on @day.ToString("MMM d")">+</button>
+                                    }
+                                    @if (!dayShifts.Any() && !Model.IsAdmin)
+                                    {
+                                        <span class="sc-muted">—</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.IsAdmin && Model.Rows.All(r => !r.Shifts.Any()))
+        {
+            <p class="sc-empty">You have no shifts assigned this week.</p>
+        }
+    }
+
+    @if (TempData["Message"] is string message)
+    {
+        <p class="sc-notice" role="status">@message</p>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <p class="sc-notice sc-notice-error" role="alert">@errorMessage</p>
+    }
+
+    @if (Model.IsAdmin)
+    {
+        <div class="modal fade" id="assignEmployeeModal" tabindex="-1"
+             aria-labelledby="assignEmployeeModalTitle" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="assignEmployeeForm" asp-action="AssignEmployee" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="assignmentShiftDateValue" name="shiftDate" />
+                        <input type="hidden" id="assignmentShiftTypeValue" name="shiftType" />
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="assignEmployeeModalTitle">Choose an employee</h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="assignmentDate" class="sc-muted"></p>
+                            <label for="assignmentEmployeeId" class="form-label">Available employees</label>
+                            <select id="assignmentEmployeeId" name="employeeId" class="form-select" required>
+                                <option value="">Loading employees...</option>
+                            </select>
+                            <p id="assignmentError" class="sc-warn mt-2" role="alert"></p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-brew" id="assignmentSaveButton">Save</button>
+                        </div>
+                    </form>
+                    <form id="removeShiftForm" asp-action="Delete" method="post" class="modal-footer d-none"
+                          onsubmit="return confirm('Remove this shift and its employee assignment?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var modal = document.getElementById("assignEmployeeModal");
+                var form = document.getElementById("assignEmployeeForm");
+                var employeeSelect = document.getElementById("assignmentEmployeeId");
+                var assignmentDate = document.getElementById("assignmentDate");
+                var assignmentError = document.getElementById("assignmentError");
+                var saveButton = document.getElementById("assignmentSaveButton");
+                var removeForm = document.getElementById("removeShiftForm");
+                var shiftDateValue = document.getElementById("assignmentShiftDateValue");
+                var shiftTypeValue = document.getElementById("assignmentShiftTypeValue");
+                var modalTitle = document.getElementById("assignEmployeeModalTitle");
+                var availableEmployeesUrl = '@Url.Action("AvailableEmployees", "Schedule")';
+                var assignEmployeeUrl = '@Url.Action("AssignEmployee", "Schedule")';
+                var createShiftUrl = '@Url.Action("CreateFromGrid", "Schedule")';
+                var deleteShiftUrl = '@Url.Action("Delete", "Schedule")';
+
+                modal.addEventListener("show.bs.modal", async function (event) {
+                    var button = event.relatedTarget;
+                    var selectedEmployeeId = button.dataset.employeeId;
+                    var shiftId = button.dataset.shiftId;
+
+                    var isExistingShift = Boolean(shiftId);
+                    form.action = isExistingShift
+                        ? assignEmployeeUrl + "?id=" + encodeURIComponent(shiftId)
+                        : createShiftUrl;
+                    removeForm.action = deleteShiftUrl + "?id=" + encodeURIComponent(shiftId || "");
+                    removeForm.classList.toggle("d-none", !isExistingShift);
+                    modalTitle.textContent = isExistingShift ? "Choose an employee" : "Add employee to shift";
+                    saveButton.textContent = isExistingShift ? "Save employee" : "Add shift";
+                    assignmentDate.textContent = button.dataset.shiftType + " · " + button.dataset.dateLabel;
+                    shiftDateValue.value = button.dataset.date;
+                    shiftTypeValue.value = button.dataset.shiftType;
+                    assignmentError.textContent = "";
+                    employeeSelect.disabled = true;
+                    saveButton.disabled = true;
+                    employeeSelect.innerHTML = "<option value=\"\">Loading employees...</option>";
+
+                    try {
+                        var response = await fetch(availableEmployeesUrl
+                            + "?date=" + encodeURIComponent(button.dataset.date)
+                            + "&shiftType=" + encodeURIComponent(button.dataset.shiftType));
+                        if (!response.ok) {
+                            throw new Error("Could not load employees available on this date.");
+                        }
+
+                        var employees = await response.json();
+                        employeeSelect.innerHTML = "";
+                        var placeholder = document.createElement("option");
+                        placeholder.value = "";
+                        placeholder.textContent = employees.length ? "Choose an employee" : "No employees available";
+                        employeeSelect.appendChild(placeholder);
+
+                        employees.forEach(function (employee) {
+                            var option = document.createElement("option");
+                            option.value = employee.employeeId;
+                            option.textContent = employee.label;
+                            option.selected = String(employee.employeeId) === selectedEmployeeId;
+                            employeeSelect.appendChild(option);
+                        });
+
+                        employeeSelect.disabled = employees.length === 0;
+                        saveButton.disabled = employees.length === 0;
+                    } catch (error) {
+                        assignmentError.textContent = error.message;
+                        employeeSelect.innerHTML = "<option value=\"\">Unable to load employees</option>";
+                    }
+                });
+            })();
+        </script>
+    }
+</div>

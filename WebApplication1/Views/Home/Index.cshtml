@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Welcome";
+}
+
+@model WebApplication1.Models.EmployeeModel;
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    @if (User.IsInRole("Admin"))
+    {
+        <h1 class="hero-title">Hi Admin! </h1>                
+    }
+    else
+    {
+        var displayName = !string.IsNullOrWhiteSpace(Model?.Name)
+            ? Model.Name
+            : (User.Identity?.Name ?? "Employee");
+
+        <h1 class="hero-title">Hi @displayName!</h1>
+    }
+
+    <p class="hero-sub">Pick up where you left off.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="btn btn-brew" asp-area="Admin" asp-controller="Employee" asp-action="Index">Manage employees</a>
+            <a class="btn btn-brew" asp-area="Admin" asp-controller="LeaveRequest" asp-action="Index">Review leave requests</a>
+        }
+        else
+        {
+            <a class="btn btn-brew" asp-area="" asp-controller="Schedule" asp-action="Index">View schedule</a>
+            <a class="btn btn-brew" asp-area="Employee" asp-controller="LeaveRequest" asp-action="Index">Leave requests</a>
+        }
+    </div>
+}
+else
+{
+    <h1 class="hero-title">Who's clocking in?</h1>
+    <p class="hero-sub">Crew Brew keeps schedules, leave requests, and the crew list in one place.</p>
+
+    <div class="row g-4 mt-4 mb-4">
+
+        <!-- Register -->
+        <div class="col-md-4">
+            <div class="panel panel-main">
+                <h2>Create an account</h2>
+                <p>First time here? Sign up to see your shifts.</p>
+                <div>
+                    <a class="btn btn-brew" asp-area="Employee" asp-controller="Account" asp-action="Register">Register</a>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Admin portal: reserved for later. Swap the closed-tag for a button when it's ready. -->
+        <div class="col-md-4">
+            <div class="panel panel-closed">
+                <h2>Login portal</h2>
+                <p>Access all the employee managements tools you need.</p>
+                <div>
+                    <a class="btn btn-brew" asp-area="Employee" asp-controller="Account" asp-action="Login">Log in</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+}

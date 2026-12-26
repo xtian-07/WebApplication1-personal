@@ -1,0 +1,354 @@
+/* Performance review pages.
+   Uses the Crew Brew theme variables from site.css (--espresso, --caramel,
+   --caramel-dark, --foam, --latte, --brick) plus Bootstrap's own form,
+   button and table classes, so these pages match the rest of the site. */
+
+.pr-page {
+    --pr-muted: #6b5546;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 0 3rem;
+}
+
+.pr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+    .pr-head h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+.pr-sub {
+    margin: 0.25rem 0 0;
+    color: var(--pr-muted);
+}
+
+.pr-muted {
+    color: var(--pr-muted);
+}
+
+/* Notices and empty state */
+.pr-notice {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--caramel-dark);
+    border-radius: var(--bs-border-radius-sm);
+    background: var(--foam);
+}
+
+.pr-empty {
+    padding: 2rem 0;
+    color: var(--pr-muted);
+}
+
+/* Admin filter and table */
+.pr-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+    .pr-filter label {
+        font-weight: 600;
+    }
+
+.pr-page .table {
+    --bs-table-bg: var(--foam);
+    --bs-table-color: var(--espresso);
+    --bs-table-border-color: var(--latte);
+}
+
+    .pr-page .table th {
+        white-space: nowrap;
+    }
+
+/* Employee view: one entry per review */
+.pr-entry {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--latte);
+}
+
+    .pr-entry p {
+        max-width: 65ch;
+        margin: 0.6rem 0 0;
+    }
+
+/* Rating dots */
+.pr-score {
+    display: inline-flex;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.pr-dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--latte);
+}
+
+    .pr-dot.is-on {
+        background: var(--caramel-dark);
+    }
+
+/* Form */
+.pr-form {
+    max-width: 36rem;
+}
+
+.pr-field {
+    margin: 0 0 1.4rem;
+    padding: 0;
+    border: 0;
+}
+
+    .pr-field label,
+    .pr-field legend {
+        display: block;
+        float: none;
+        width: auto;
+        margin-bottom: 0.4rem;
+        padding: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+.pr-hint {
+    margin: 0.4rem 0 0;
+    color: var(--pr-muted);
+    font-size: 0.9rem;
+}
+
+.pr-error {
+    color: var(--brick);
+    font-size: 0.9rem;
+}
+
+.pr-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Rating picker: radios are visually hidden, the labels act as buttons */
+.pr-scale {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+}
+
+    .pr-scale input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.pr-field .pr-scale label {
+    min-width: 2.9rem;
+    margin: 0;
+    padding: 0.55rem 0;
+    border: 1px solid var(--latte);
+    border-radius: var(--bs-border-radius);
+    background: var(--foam);
+    text-align: center;
+    cursor: pointer;
+}
+
+    .pr-field .pr-scale label:hover {
+        background: var(--latte);
+    }
+
+.pr-field .pr-scale input:checked + label {
+    background: var(--caramel);
+    border-color: var(--caramel-dark);
+    color: var(--espresso);
+}
+
+.pr-field .pr-scale input:focus-visible + label {
+    outline: 3px solid var(--caramel-dark);
+    outline-offset: 2px;
+}
+/* Performance review pages.
+   Uses the Crew Brew theme variables from site.css (--espresso, --caramel,
+   --caramel-dark, --foam, --latte, --brick) plus Bootstrap's own form,
+   button and table classes, so these pages match the rest of the site. */
+
+.pr-page {
+    --pr-muted: #6b5546;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 0 3rem;
+}
+
+.pr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+    .pr-head h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+.pr-sub {
+    margin: 0.25rem 0 0;
+    color: var(--pr-muted);
+}
+
+.pr-muted {
+    color: var(--pr-muted);
+}
+
+/* Notices and empty state */
+.pr-notice {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--caramel-dark);
+    border-radius: var(--bs-border-radius-sm);
+    background: var(--foam);
+}
+
+.pr-empty {
+    padding: 2rem 0;
+    color: var(--pr-muted);
+}
+
+/* Admin filter and table */
+.pr-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+    .pr-filter label {
+        font-weight: 600;
+    }
+
+.pr-page .table {
+    --bs-table-bg: var(--foam);
+    --bs-table-color: var(--espresso);
+    --bs-table-border-color: var(--latte);
+}
+
+    .pr-page .table th {
+        white-space: nowrap;
+    }
+
+/* Employee view: one entry per review */
+.pr-entry {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--latte);
+}
+
+    .pr-entry p {
+        max-width: 65ch;
+        margin: 0.6rem 0 0;
+    }
+
+/* Rating dots */
+.pr-score {
+    display: inline-flex;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.pr-dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--latte);
+}
+
+    .pr-dot.is-on {
+        background: var(--caramel-dark);
+    }
+
+/* Form */
+.pr-form {
+    max-width: 36rem;
+}
+
+.pr-field {
+    margin: 0 0 1.4rem;
+    padding: 0;
+    border: 0;
+}
+
+    .pr-field label,
+    .pr-field legend {
+        display: block;
+        float: none;
+        width: auto;
+        margin-bottom: 0.4rem;
+        padding: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+.pr-hint {
+    margin: 0.4rem 0 0;
+    color: var(--pr-muted);
+    font-size: 0.9rem;
+}
+
+.pr-error {
+    color: var(--brick);
+    font-size: 0.9rem;
+}
+
+.pr-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Rating picker: radios are visually hidden, the labels act as buttons */
+.pr-scale {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+}
+
+    .pr-scale input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.pr-field .pr-scale label {
+    min-width: 2.9rem;
+    margin: 0;
+    padding: 0.55rem 0;
+    border: 1px solid var(--latte);
+    border-radius: var(--bs-border-radius);
+    background: var(--foam);
+    text-align: center;
+    cursor: pointer;
+}
+
+    .pr-field .pr-scale label:hover {
+        background: var(--latte);
+    }
+
+.pr-field .pr-scale input:checked + label {
+    background: var(--caramel);
+    border-color: var(--caramel-dark);
+    color: var(--espresso);
+}
+
+.pr-field .pr-scale input:focus-visible + label {
+    outline: 3px solid var(--caramel-dark);
+    outline-offset: 2px;
+}

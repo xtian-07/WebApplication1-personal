@@ -1,0 +1,276 @@
+@using WebApplication1.Models
+@model WebApplication1.ViewsModel.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+@functions {
+    static string LeaveDuration(LeaveRequestModel leave)
+    {
+        if (!leave.DateofStartLeave.HasValue || !leave.DateofEndLeave.HasValue)
+        {
+            return "Dates not set";
+        }
+
+        var start = leave.DateofStartLeave.Value;
+        var end = leave.DateofEndLeave.Value;
+        return start.Month == end.Month && start.Year == end.Year
+            ? $"{start:MMM d}-{end:d}"
+            : $"{start:MMM d}-{end:MMM d}";
+    }
+}
+
+<style>
+    .ad-page {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.5rem 0 3rem;
+    }
+
+    .ad-head {
+        margin-bottom: 1.5rem;
+    }
+
+    .ad-head h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .ad-sub, .ad-muted {
+        color: #6b5546;
+    }
+
+    .ad-sub {
+        margin: .25rem 0 0;
+    }
+
+    .ad-section {
+        margin-bottom: 2rem;
+    }
+
+    .ad-section h2 {
+        margin-bottom: .85rem;
+        font-size: 1.35rem;
+    }
+
+    .ad-list {
+        display: grid;
+        height: 18rem;
+        gap: .65rem;
+        align-content: start;
+        overflow-y: auto;
+    }
+
+    .ad-list-card {
+        display: flex;
+        min-height: 3rem;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .8rem 1rem;
+        background: var(--foam, #fffaf3);
+        border: 1px solid var(--latte, #ead7bf);
+        border-radius: .75rem;
+    }
+
+    .ad-list-card strong {
+        font-weight: 700;
+    }
+
+    .ad-zero {
+        display: flex;
+        height: 18rem;
+        align-items: center;
+        justify-content: center;
+        background: var(--foam, #fffaf3);
+        border: 1px solid var(--latte, #ead7bf);
+        border-radius: .75rem;
+        color: var(--espresso, #3e2a1f);
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .ad-schedule-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--latte, #ead7bf);
+        border-radius: .75rem;
+    }
+
+    .ad-schedule {
+        width: 100%;
+        min-width: 36rem;
+        margin: 0;
+        background: var(--foam, #fffaf3);
+    }
+
+    .ad-schedule thead th {
+        background: var(--latte, #ead7bf);
+        color: var(--espresso, #3e2a1f);
+        text-align: center;
+    }
+
+    .ad-schedule tbody th {
+        width: 8rem;
+        background: var(--foam, #fffaf3);
+    }
+
+    .ad-schedule td {
+        min-width: 8rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .ad-employee {
+        display: block;
+        margin: .2rem;
+        padding: .35rem .5rem;
+        background: var(--oat, #f4ece1);
+        border-radius: .5rem;
+        font-weight: 600;
+    }
+
+    .ad-score {
+        min-width: 5rem;
+        padding: .35rem .7rem;
+        background: var(--caramel, #e3a869);
+        border-radius: 999px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .ad-rank {
+        display: inline-flex;
+        width: 1.8rem;
+        height: 1.8rem;
+        flex: 0 0 1.8rem;
+        align-items: center;
+        justify-content: center;
+        background: var(--caramel, #e3a869);
+        border-radius: 50%;
+        font-weight: 800;
+    }
+
+    .ad-employee-name {
+        flex: 1;
+    }
+
+    .ad-count {
+        color: var(--caramel-dark, #b9772f);
+        font-size: .95rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="ad-page">
+    <header class="ad-head">
+        <h1>Admin Dashboard</h1>
+        <p class="ad-sub">Welcome, @Model.AdminName.</p>
+    </header>
+
+    <div class="row g-4">
+        <section class="ad-section col-lg-4">
+            <h2>Pending leave requests <span class="ad-count">(@Model.PendingRequests)</span></h2>
+            @if (!Model.PendingLeaveRequests.Any())
+            {
+                <div class="ad-zero">0</div>
+            }
+            else
+            {
+                <div class="ad-list">
+                    @foreach (var leave in Model.PendingLeaveRequests)
+                    {
+                        <div class="ad-list-card">
+                            <strong>@(leave.Employee?.Name ?? "Unassigned")</strong>
+                            <span class="ad-muted">@LeaveDuration(leave)</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="ad-section col-lg-4">
+            <h2>On leave today <span class="ad-count">(@Model.OnLeaveToday)</span></h2>
+            @if (!Model.EmployeesOnLeaveToday.Any())
+            {
+                <div class="ad-zero">0</div>
+            }
+            else
+            {
+                <div class="ad-list">
+                    @foreach (var leave in Model.EmployeesOnLeaveToday)
+                    {
+                        <div class="ad-list-card">
+                            <strong>@(leave.Employee?.Name ?? "Unassigned")</strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+        <section class="ad-section col-lg-4">
+            <h2>Employees <span class="ad-count">(Top 5)</span></h2>
+            <div class="ad-list">
+                @for (var rank = 1; rank <= 5; rank++)
+                {
+                    var employee = Model.TopEmployees.ElementAtOrDefault(rank - 1);
+                    <div class="ad-list-card">
+                        <span class="ad-rank">@rank</span>
+                        <strong class="ad-employee-name">@(employee?.Name ?? "")</strong>
+                        @if (employee?.AverageScore is double averageScore)
+                        {
+                            <span class="ad-score">@averageScore.ToString("0.0") / 5</span>
+                        }
+                        else
+                        {
+                            <span class="ad-score">&nbsp;</span>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <section class="ad-section">
+        <h2>This Week's Schedule</h2>
+        <div class="ad-schedule-wrap">
+            <table class="table table-bordered align-middle ad-schedule">
+                <thead>
+                    <tr>
+                        <th scope="col">Day</th>
+                        <th scope="col">Opening</th>
+                        <th scope="col">Mid</th>
+                        <th scope="col">Closing</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var day in Model.Days)
+                    {
+                        <tr>
+                            <th scope="row">@day.ToString("ddd, MMM d")</th>
+                            @foreach (var shiftType in new[] { "Opening", "Mid", "Closing" })
+                            {
+                                var assignedShifts = Model.ThisWeeksShifts
+                                    .Where(s => s.ShiftDate == day && s.ShiftType == shiftType)
+                                    .ToList();
+                                <td>
+                                    @if (assignedShifts.Any())
+                                    {
+                                        @foreach (var shift in assignedShifts)
+                                        {
+                                            <span class="ad-employee">@(shift.Employee?.Name ?? "Unassigned")</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="ad-muted">—</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
